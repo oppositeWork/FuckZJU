@@ -89,7 +89,8 @@ class _ZhsAiSettingsPageState extends State<ZhsAiSettingsPage> {
                         padding: EdgeInsets.only(left: 2, bottom: 4),
                         child: Text(
                           '在智慧树刷课页关闭「使用知到 AI」时调用此接口答题，'
-                          'API Base 会自动拼接 /v1/chat/completions。',
+                          'API Base 会自动拼接 /v1/chat/completions；'
+                          '慧学外语 elang 阅读练习也会复用此接口（兼容已带 /v1 的 Base）。',
                           style: TextStyle(
                             fontSize: 12,
                             color: CupertinoColors.secondaryLabel,

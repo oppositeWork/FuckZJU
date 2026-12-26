@@ -39,6 +39,7 @@ dependencies:
   timezone:
   device_info_plus:
   pointycastle: ^4.0.0
+  image: ^3.0.2
 
 dev_dependencies:
   flutter_test:

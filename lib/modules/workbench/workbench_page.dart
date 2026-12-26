@@ -7,6 +7,8 @@ import 'package:fuckzju/model/task.dart';
 import 'package:fuckzju/modules/account/account_page.dart';
 import 'package:fuckzju/modules/course/zhs_controller.dart';
 import 'package:fuckzju/modules/course/zhs_page.dart';
+import 'package:fuckzju/modules/elang/elang_controller.dart';
+import 'package:fuckzju/modules/elang/elang_page.dart';
 import 'package:fuckzju/modules/run/run_controller.dart';
 import 'package:fuckzju/modules/run/run_page.dart';
 import 'package:fuckzju/modules/seat/seat_controller.dart';
@@ -63,6 +65,7 @@ class WorkbenchPage extends StatelessWidget {
     final zhs = ZhsController.instance;
     final run = RunController.instance;
     final selection = SelectionController.instance;
+    final elang = ElangController.instance;
 
     return CupertinoPageScaffold(
       backgroundColor: CupertinoColors.systemGroupedBackground,
@@ -81,7 +84,7 @@ class WorkbenchPage extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildModuleGrid(context, seat, zhs, run, selection),
+                    _buildModuleGrid(context, seat, zhs, run, selection, elang),
                     const SizedBox(height: 20),
                     Obx(() {
                       final now = DateTime.now();
@@ -107,7 +110,7 @@ class WorkbenchPage extends StatelessWidget {
                       return _buildDdl(context, dlls);
                     }),
                     const SizedBox(height: 20),
-                    _buildStatusSection(context, seat, zhs, run),
+                    _buildStatusSection(context, seat, zhs, run, elang),
                   ],
                 ),
               ),
@@ -119,9 +122,10 @@ class WorkbenchPage extends StatelessWidget {
   }
 
   Widget _buildModuleGrid(BuildContext context, SeatController seat,
-      ZhsController zhs, RunController run, SelectionController selection) {
+      ZhsController zhs, RunController run, SelectionController selection,
+      ElangController elang) {
     return ListenableBuilder(
-      listenable: Listenable.merge([seat, zhs, run, selection]),
+      listenable: Listenable.merge([seat, zhs, run, selection, elang]),
       builder: (context, _) {
         final seatResult = seat.lastResult ?? '';
         final seatStatus = seat.running
@@ -146,6 +150,18 @@ class WorkbenchPage extends StatelessWidget {
               queriedCount: selection.queriedCandidateCount,
               poolCount: selection.candidatePool.length,
               onTap: () => _push(context, const SelectionPage()),
+            ),
+            const SizedBox(height: 12),
+            _WideModuleCard(
+              icon: CupertinoIcons.globe,
+              color: CupertinoColors.systemPurple,
+              title: '慧学外语 elang',
+              subtitle: elang.running
+                  ? (elang.progressLabel ?? '运行中…')
+                  : (elang.loggingIn
+                      ? '登录中…'
+                      : (elang.isLoggedIn ? '已登录 · 阅读自动练习' : '未登录')),
+              onTap: () => _push(context, const ElangPage()),
             ),
             const SizedBox(height: 12),
             Row(
@@ -348,9 +364,9 @@ class WorkbenchPage extends StatelessWidget {
   }
 
   Widget _buildStatusSection(BuildContext context, SeatController seat,
-      ZhsController zhs, RunController run) {
+      ZhsController zhs, RunController run, ElangController elang) {
     return ListenableBuilder(
-      listenable: Listenable.merge([seat, zhs, run]),
+      listenable: Listenable.merge([seat, zhs, run, elang]),
       builder: (context, _) {
         return _SectionCard(
           title: '任务状态',
@@ -381,6 +397,15 @@ class WorkbenchPage extends StatelessWidget {
                 value: _runStatus(run),
                 running: run.submitting || run.autoSchedule != null,
                 onTap: () => _push(context, const RunPage()),
+              ),
+              const _DividerLine(),
+              _StatusRow(
+                label: '慧学外语 elang',
+                value: elang.running
+                    ? (elang.progressLabel ?? '运行中…')
+                    : elang.statusText,
+                running: elang.running || elang.loggingIn,
+                onTap: () => _push(context, const ElangPage()),
               ),
             ],
           ),
@@ -439,6 +464,78 @@ class _SelectionCard extends StatelessWidget {
                   const Text(
                     '选课助手',
                     style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: CupertinoColors.secondaryLabel,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(
+              CupertinoIcons.chevron_right,
+              size: 16,
+              color: CupertinoColors.tertiaryLabel,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _WideModuleCard extends StatelessWidget {
+  const _WideModuleCard({
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: CupertinoColors.secondarySystemBackground.resolveFrom(context),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.16),
+                borderRadius: BorderRadius.circular(11),
+              ),
+              child: Icon(icon, size: 22, color: color),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                        fontSize: 15, fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 2),
                   Text(

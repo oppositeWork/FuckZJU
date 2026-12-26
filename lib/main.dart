@@ -16,6 +16,7 @@ import 'package:fuckzju/model/option.dart';
 import 'package:fuckzju/page/home_page.dart';
 import 'package:fuckzju/page/option/ecard_pay_page.dart';
 import 'package:fuckzju/modules/course/zhs_controller.dart';
+import 'package:fuckzju/modules/elang/elang_controller.dart';
 import 'package:fuckzju/modules/run/run_controller.dart';
 import 'package:fuckzju/modules/seat/seat_controller.dart';
 import 'package:fuckzju/modules/selection/selection_controller.dart';
@@ -50,6 +51,7 @@ void main() async {
   await ZhsController.instance.init();
   await RunController.instance.init();
   await SelectionController.instance.init();
+  await ElangController.instance.init();
 
   runApp(const CelechronApp());
 
